@@ -1,0 +1,5 @@
+# 侧边栏底部图标（默认仅保留 RSS，不暴露邮箱和个人社交账号）
+
+- type: rss
+  icon: "fas fa-rss"
+  noblank: true

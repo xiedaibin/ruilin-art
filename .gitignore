@@ -1,0 +1,32 @@
+# Bundler cache
+.bundle
+vendor
+Gemfile.lock
+
+# Jekyll cache
+.jekyll-cache
+.jekyll-metadata
+_site
+
+# RubyGems
+*.gem
+
+# Node / IDE
+node_modules
+.idea
+.vscode/*
+!.vscode/settings.json
+
+# Python cache
+__pycache__/
+*.pyc
+
+# 原始未处理画作和已归档原图不上传到 GitHub（保护手机照片 EXIF 隐私且避免仓库过大）
+inbox/*
+!inbox/README.txt
+!inbox/.gitkeep
+
+# System files
+*~
+.DS_Store
+Thumbs.db
