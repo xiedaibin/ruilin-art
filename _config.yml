@@ -1,4 +1,4 @@
-# Ruilin 的个人小画展与日记博客配置
+# Ruiling 的个人小画展与日记博客配置
 # 家长可根据实际情况修改 title、tagline、url、baseurl 等字段
 
 theme: jekyll-theme-chirpy
@@ -9,7 +9,7 @@ timezone: Asia/Shanghai
 # ---------------- 站点基本信息（可与孩子一起定制） ----------------
 
 # 博客名称（可以和孩子一起起一个喜欢的名字）
-title: "Ruilin 的小画馆"
+title: "Ruiling 的小画馆"
 
 # 副标题（显示在头像下方）
 tagline: "画我所想，记我所爱"
@@ -29,7 +29,7 @@ github:
 
 social:
   # 仅填昵称/笔名，不写真实全名和个人邮箱，保护隐私
-  name: Ruilin
+  name: Ruiling
   email: # 留空，避免公开邮箱
   links:
     # Chirpy 主题会在页脚版权和文章作者处引用第一条链接，指向本站「关于我」既有效又保护隐私

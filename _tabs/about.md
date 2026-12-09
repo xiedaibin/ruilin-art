@@ -5,7 +5,7 @@ order: 5
 
 ![小画家的头像](/assets/img/avatar.png){: .w-25 .rounded-circle }
 
-你好呀！欢迎来到 **Ruilin 的小画馆**。
+你好呀！欢迎来到 **Ruiling 的小画馆**。
 
 我是一名六年级的小学生，喜欢在纸上涂涂画画，也喜欢把脑袋里天马行空的想法画下来。
 

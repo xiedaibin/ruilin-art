@@ -5,7 +5,7 @@ categories: [画画日记]
 tags: [开馆纪念, 彩铅, 手绘]
 image:
   path: /assets/img/posts/welcome-cover.jpg
-  alt: "Ruilin 的线上小画馆开馆欢迎图"
+  alt: "Ruiling 的线上小画馆开馆欢迎图"
 ---
 
 今天，我终于拥有了属于自己的**线上小画馆**！

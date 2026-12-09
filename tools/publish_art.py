@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Ruilin 的小画馆 —— 纸质手绘一键处理与发布工具
+Ruiling 的小画馆 —— 纸质手绘一键处理与发布工具
 
 功能：
 1. 自动读取 inbox/ 文件夹中的手绘照片（支持多张）与可选文字稿（.md/.txt）
 2. 自动按手机 EXIF 方向旋正，并彻底清除 GPS 定位/设备等隐私信息
 3. 可选轻度纸面提亮与色彩优化，适配室内/自然光拍摄的纸质手绘
-4. 可选右下角添加小画家署名水印（默认 © Ruilin）
+4. 可选右下角添加小画家署名水印（默认 © Ruiling）
 5. 智能压缩图片尺寸，自动生成 Jekyll (Chirpy) 规范博文，同步出现在首页和「我的画廊」
 6. 自动将原始素材归档至 inbox/archive/（已加入 .gitignore，不上传原图）
 7. 可选一键提交并推送到 GitHub Pages
@@ -32,7 +32,7 @@ except ImportError:
     sys.exit(1)
 
 # ---------------- 基础配置（家长可按需调整） ----------------
-ARTIST_NAME = "Ruilin"
+ARTIST_NAME = "Ruiling"
 WATERMARK_TEXT = f"© {ARTIST_NAME}"
 MAX_IMAGE_EDGE = 1600
 JPEG_QUALITY = 88
@@ -343,7 +343,7 @@ def try_git_publish(repo_root: Path, title: str, now: dt.datetime) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Ruilin 的纸质手绘一键发布工具")
+    parser = argparse.ArgumentParser(description="Ruiling 的纸质手绘一键发布工具")
     parser.add_argument("--title", help="文章/画作标题（非交互模式）")
     parser.add_argument("--category", default="画画日记", help="文章分类")
     parser.add_argument("--tags", default="", help="标签，逗号分隔")
