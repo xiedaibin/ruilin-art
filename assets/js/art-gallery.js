@@ -4,7 +4,10 @@
   const studio = document.getElementById("artStudio");
   if (!studio) return;
 
-  const masonry = document.getElementById("artMasonry");
+  const albumSections = Array.from(studio.querySelectorAll(".art-album-section"));
+  const albumBtns = Array.from(studio.querySelectorAll(".art-album-pill"));
+  const albumPlayBtns = Array.from(studio.querySelectorAll(".art-album-play-btn"));
+  const albumCoverBtns = Array.from(studio.querySelectorAll(".art-album-cover-btn"));
   const items = Array.from(studio.querySelectorAll(".art-item"));
   const filterBtns = Array.from(studio.querySelectorAll(".art-filter-pill"));
   const styleBtns = Array.from(studio.querySelectorAll(".art-style-btn"));
@@ -30,6 +33,9 @@
   const STORAGE_NIGHT = "ruilin_art_gallery_night";
   const SLIDE_INTERVAL_MS = 4500;
 
+  let activeAlbum = "all";
+  let activeTag = "all";
+
   const TAPE_PALETTE = [
     "rgba(255, 173, 173, 0.78)",
     "rgba(255, 214, 165, 0.80)",
@@ -48,27 +54,80 @@
     item.style.setProperty("--tape-color", TAPE_PALETTE[idx % TAPE_PALETTE.length]);
   });
 
-  // 1. 动态适配列数（作品少时同样饱满居中）
-  function updateColumns() {
-    if (!masonry) return;
-    const visible = getVisibleItems().length;
-    if (visible <= 1) {
-      masonry.setAttribute("data-cols", "1");
-    } else if (visible === 2) {
-      masonry.setAttribute("data-cols", "2");
-    } else {
-      masonry.setAttribute("data-cols", "3");
-    }
+  function getVisibleItems(scopeAlbum) {
+    return items.filter(function (el) {
+      if (el.classList.contains("is-hidden")) return false;
+      if (scopeAlbum && el.getAttribute("data-album") !== scopeAlbum) return false;
+      return true;
+    });
+  }
+
+  // 1. 组合筛选（画本 + 标签）并动态更新各展厅列数与计数
+  function applyFilters() {
+    let totalVisible = 0;
+
+    items.forEach(function (item) {
+      const itemAlbum = item.getAttribute("data-album") || "__ungrouped__";
+      const albumMatch = activeAlbum === "all" || itemAlbum === activeAlbum;
+
+      let tagMatch = true;
+      if (activeTag !== "all") {
+        const itemTags = (item.getAttribute("data-tags") || "").split("|");
+        tagMatch = itemTags.indexOf(activeTag) !== -1;
+      }
+
+      const show = albumMatch && tagMatch;
+      item.classList.toggle("is-hidden", !show);
+      if (show) totalVisible += 1;
+    });
+
+    albumSections.forEach(function (section) {
+      const secItems = Array.from(section.querySelectorAll(".art-item"));
+      const visibleCount = secItems.filter(function (el) {
+        return !el.classList.contains("is-hidden");
+      }).length;
+
+      section.classList.toggle("is-hidden", visibleCount === 0);
+
+      const countEl = section.querySelector(".art-album-visible-count");
+      if (countEl) countEl.textContent = String(visibleCount);
+
+      const grid = section.querySelector(".art-masonry");
+      if (grid) {
+        if (visibleCount <= 1) grid.setAttribute("data-cols", "1");
+        else if (visibleCount === 2) grid.setAttribute("data-cols", "2");
+        else grid.setAttribute("data-cols", "3");
+      }
+    });
+
     if (emptyHint) {
-      emptyHint.classList.toggle("is-visible", visible === 0);
+      emptyHint.classList.toggle("is-visible", totalVisible === 0);
     }
   }
 
-  function getVisibleItems() {
-    return items.filter(function (el) {
-      return !el.classList.contains("is-hidden");
+  // 画本切换按钮
+  albumBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeAlbum = btn.getAttribute("data-album-filter") || "all";
+      albumBtns.forEach(function (b) {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      applyFilters();
     });
-  }
+  });
+
+  // 标签筛选按钮
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeTag = btn.getAttribute("data-tag") || "all";
+      filterBtns.forEach(function (b) {
+        b.classList.toggle("is-active", b === btn);
+      });
+      applyFilters();
+    });
+  });
 
   // 2. 展厅风格切换（美术馆画框 / 手账拍立得 / 极简瀑布流）
   function setGalleryStyle(style) {
@@ -120,26 +179,7 @@
     }
   } catch (e) {}
 
-  // 4. 标签实时筛选
-  filterBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const tag = btn.getAttribute("data-tag");
-      filterBtns.forEach(function (b) {
-        b.classList.toggle("is-active", b === btn);
-      });
-      items.forEach(function (item) {
-        if (tag === "all") {
-          item.classList.remove("is-hidden");
-        } else {
-          const itemTags = (item.getAttribute("data-tags") || "").split("|");
-          item.classList.toggle("is-hidden", itemTags.indexOf(tag) === -1);
-        }
-      });
-      updateColumns();
-    });
-  });
-
-  // 5. 桌面端 3D 悬浮倾斜 + 动态光泽效果
+  // 4. 桌面端 3D 悬浮倾斜 + 动态光泽效果
   const supportsHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   if (supportsHover) {
     items.forEach(function (item) {
@@ -164,11 +204,30 @@
     });
   }
 
-  // 6. 全屏沉浸式画展灯箱 + 自动幻灯片放映
-  let currentList = [];
+  // 5. 全屏沉浸式画展灯箱 + 自动幻灯片放映
+  let currentSlides = [];
   let currentIndex = 0;
   let slideTimer = null;
   let isPlaying = false;
+
+  function itemToSlide(item) {
+    const album = item.getAttribute("data-album") || "";
+    const albumLabel = album && album !== "__ungrouped__" ? "《" + album + "》" : "";
+    const date = item.getAttribute("data-date") || "";
+    const tags = (item.getAttribute("data-tags") || "")
+      .split("|")
+      .filter(Boolean)
+      .map(function (t) {
+        return "#" + t;
+      })
+      .join("  ");
+    return {
+      src: item.getAttribute("data-src") || "",
+      title: item.getAttribute("data-title") || "",
+      meta: [albumLabel, date, tags].filter(Boolean).join("  ·  "),
+      url: item.getAttribute("data-url") || "",
+    };
+  }
 
   function resetProgressBar(animate) {
     if (!lbProgressBar) return;
@@ -182,33 +241,32 @@
   }
 
   function renderSlide() {
-    if (!currentList.length || !lbImgHost) return;
-    const item = currentList[currentIndex];
-    const src = item.getAttribute("data-src");
-    const title = item.getAttribute("data-title") || "";
-    const date = item.getAttribute("data-date") || "";
-    const tags = (item.getAttribute("data-tags") || "")
-      .split("|")
-      .filter(Boolean)
-      .map(function (t) {
-        return "#" + t;
-      })
-      .join("  ");
-    const url = item.getAttribute("data-url") || "#";
+    if (!currentSlides.length || !lbImgHost) return;
+    const slide = currentSlides[currentIndex];
 
     lbImgHost.innerHTML = "";
     const img = document.createElement("img");
-    img.src = src;
-    img.alt = title;
+    img.src = slide.src;
+    img.alt = slide.title;
     lbImgHost.appendChild(img);
 
-    if (lbTitle) lbTitle.textContent = title;
-    if (lbMeta) lbMeta.textContent = [date, tags].filter(Boolean).join("  ·  ");
-    if (lbCounter) lbCounter.textContent = currentIndex + 1 + " / " + currentList.length;
-    if (lbStoryLink) lbStoryLink.setAttribute("href", url);
+    if (lbTitle) lbTitle.textContent = slide.title;
+    if (lbMeta) lbMeta.textContent = slide.meta;
+    if (lbCounter) lbCounter.textContent = currentIndex + 1 + " / " + currentSlides.length;
 
-    if (lbPrev) lbPrev.style.display = currentList.length > 1 ? "" : "none";
-    if (lbNext) lbNext.style.display = currentList.length > 1 ? "" : "none";
+    if (lbStoryLink) {
+      if (slide.url) {
+        lbStoryLink.style.display = "";
+        lbStoryLink.setAttribute("href", slide.url);
+      } else {
+        lbStoryLink.style.display = "none";
+      }
+    }
+
+    const hasMultiple = currentSlides.length > 1;
+    if (lbPrev) lbPrev.style.display = hasMultiple ? "" : "none";
+    if (lbNext) lbNext.style.display = hasMultiple ? "" : "none";
+    if (lbPlayToggle) lbPlayToggle.style.display = hasMultiple ? "" : "none";
   }
 
   function stopSlideshow() {
@@ -225,7 +283,7 @@
   }
 
   function startSlideshow() {
-    if (currentList.length <= 1) return;
+    if (currentSlides.length <= 1) return;
     stopSlideshow();
     isPlaying = true;
     if (lbPlayToggle) {
@@ -234,29 +292,33 @@
     }
     resetProgressBar(true);
     slideTimer = setInterval(function () {
-      currentIndex = (currentIndex + 1) % currentList.length;
+      currentIndex = (currentIndex + 1) % currentSlides.length;
       renderSlide();
       resetProgressBar(true);
     }, SLIDE_INTERVAL_MS);
   }
 
-  function openLightbox(targetItem, autoPlay) {
-    if (!lightbox) return;
-    currentList = getVisibleItems();
-    if (!currentList.length) return;
-    const idx = currentList.indexOf(targetItem);
-    currentIndex = idx >= 0 ? idx : 0;
+  function openSlides(slides, startIdx, autoPlay) {
+    if (!lightbox || !slides.length) return;
+    currentSlides = slides;
+    currentIndex = startIdx >= 0 && startIdx < slides.length ? startIdx : 0;
 
     renderSlide();
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
 
-    if (autoPlay && currentList.length > 1) {
+    if (autoPlay && currentSlides.length > 1) {
       startSlideshow();
     } else {
       stopSlideshow();
     }
+  }
+
+  function openLightboxForItems(list, targetItem, autoPlay) {
+    if (!list.length) return;
+    const idx = targetItem ? list.indexOf(targetItem) : 0;
+    openSlides(list.map(itemToSlide), idx >= 0 ? idx : 0, autoPlay);
   }
 
   function closeLightbox() {
@@ -268,8 +330,8 @@
   }
 
   function stepSlide(delta) {
-    if (currentList.length <= 1) return;
-    currentIndex = (currentIndex + delta + currentList.length) % currentList.length;
+    if (currentSlides.length <= 1) return;
+    currentIndex = (currentIndex + delta + currentSlides.length) % currentSlides.length;
     renderSlide();
     if (isPlaying) {
       startSlideshow();
@@ -282,7 +344,34 @@
     if (!frame) return;
     frame.addEventListener("click", function (e) {
       if (e.target.closest("a")) return;
-      openLightbox(item, false);
+      openLightboxForItems(getVisibleItems(), item, false);
+    });
+  });
+
+  // 点击画本封面缩略图可全屏查看封面
+  albumCoverBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      openSlides(
+        [
+          {
+            src: btn.getAttribute("data-cover-src") || "",
+            title: btn.getAttribute("data-cover-title") || "画本封面",
+            meta: btn.getAttribute("data-cover-meta") || "",
+            url: "",
+          },
+        ],
+        0,
+        false
+      );
+    });
+  });
+
+  // 各画本独立「▶ 放映本册」按钮
+  albumPlayBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const alb = btn.getAttribute("data-play-album") || "";
+      const list = getVisibleItems(alb);
+      if (list.length) openLightboxForItems(list, list[0], list.length > 1);
     });
   });
 
@@ -290,7 +379,7 @@
   if (slideshowBtn) {
     slideshowBtn.addEventListener("click", function () {
       const visible = getVisibleItems();
-      if (visible.length) openLightbox(visible[0], true);
+      if (visible.length) openLightboxForItems(visible, visible[0], visible.length > 1);
     });
   }
 
@@ -299,7 +388,7 @@
       const visible = getVisibleItems();
       if (!visible.length) return;
       const pick = visible[Math.floor(Math.random() * visible.length)];
-      openLightbox(pick, false);
+      openLightboxForItems(visible, pick, false);
     });
   }
 
@@ -350,6 +439,6 @@
     }
   });
 
-  // 初始化列数
-  updateColumns();
+  // 初始化
+  applyFilters();
 })();

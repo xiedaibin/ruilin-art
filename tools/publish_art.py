@@ -51,12 +51,34 @@ SUGGESTED_TAGS = [
     "彩铅",
     "水彩",
     "马克笔",
+    "丙烯马克笔",
     "素描",
     "水粉",
     "油画棒",
     "漫画",
+    "手抄报",
     "小涂鸦",
 ]
+
+DEFAULT_ALBUMS = [
+    "TouchMAR 迷你马克笔本",
+    "牛皮纸手工小书",
+    "云南风情画本",
+    "手抄报",
+]
+
+
+def load_album_titles(repo_root: Path) -> List[str]:
+    """从 _data/albums.yml 读取已配置的画画本列表，失败时回退到默认列表。"""
+    albums_file = repo_root / "_data" / "albums.yml"
+    if not albums_file.exists():
+        return list(DEFAULT_ALBUMS)
+    titles: List[str] = []
+    for line in albums_file.read_text(encoding="utf-8").splitlines():
+        m = re.match(r'^\s*title:\s*["\']?(.+?)["\']?\s*$', line)
+        if m:
+            titles.append(m.group(1).strip())
+    return titles or list(DEFAULT_ALBUMS)
 
 
 def get_repo_root() -> Path:
@@ -150,8 +172,7 @@ def process_artwork_image(
             clean = img.convert("RGB")
 
         # 拷贝为全新纯像素图像，确保不携带任何 EXIF / ICC 隐私信息
-        pixel_only = Image.new("RGB", clean.size)
-        pixel_only.putdata(list(clean.getdata()))
+        pixel_only = Image.frombytes("RGB", clean.size, clean.tobytes())
 
     # 3. 限制最大边长
     w, h = pixel_only.size
@@ -247,6 +268,7 @@ def build_post_markdown(
     rel_image_paths: List[str],
     story: str,
     tool_note: str = "",
+    album: str = "",
 ) -> str:
     date_str = now.strftime("%Y-%m-%d %H:%M:%S +0800")
     safe_title = escape_yaml_str(title)
@@ -259,6 +281,8 @@ def build_post_markdown(
         f"categories: [{category}]",
         f"tags: [{tag_yaml}]" if tags else "tags: []",
     ]
+    if album:
+        lines.append(f'album: "{escape_yaml_str(album)}"')
 
     if rel_image_paths:
         lines.extend(
@@ -346,6 +370,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Ruiling 的纸质手绘一键发布工具")
     parser.add_argument("--title", help="文章/画作标题（非交互模式）")
     parser.add_argument("--category", default="画画日记", help="文章分类")
+    parser.add_argument("--album", default="", help="所属画画本 / 专辑名称")
     parser.add_argument("--tags", default="", help="标签，逗号分隔")
     parser.add_argument("--story", default="", help="创作小故事")
     parser.add_argument("--no-enhance", action="store_true", help="关闭纸面轻度提亮优化")
@@ -404,25 +429,38 @@ def main() -> None:
         else:
             category = cat_input
 
-        print(f"\n3. 用了什么画材，或者想加什么标签？（参考：{' / '.join(SUGGESTED_TAGS)}）")
+        album_options = load_album_titles(repo_root)
+        print("\n3. 这幅画属于哪个画画本/专辑？（直接回车默认不分组，或输入数字/新画本名）：")
+        for idx, alb in enumerate(album_options, start=1):
+            print(f"  {idx}. {alb}")
+        alb_input = input("输入数字、直接打字输入新画本名，或回车跳过：").strip()
+        if not alb_input:
+            album = ""
+        elif alb_input.isdigit() and 1 <= int(alb_input) <= len(album_options):
+            album = album_options[int(alb_input) - 1]
+        else:
+            album = alb_input
+
+        print(f"\n4. 用了什么画材，或者想加什么标签？（参考：{' / '.join(SUGGESTED_TAGS)}）")
         tags_raw = input("多个标签用逗号或空格隔开（直接回车默认：手绘）：").strip()
         tags = [t.strip() for t in re.split(r"[,，、\s]+", tags_raw) if t.strip()]
         if not tags:
             tags = ["手绘"]
 
-        tool_note = input("\n4. （可选）补充一句画材或耗时，如「水彩 + 30分钟」，直接回车跳过：").strip()
+        tool_note = input("\n5. （可选）补充一句画材或耗时，如「水彩 + 30分钟」，直接回车跳过：").strip()
 
         enhance_paper = True
         watermark = True
         if images:
             print()
-            enhance_paper = ask_yes_no("5. 要开启「纸质画轻度提亮 & 色彩优化」吗？", default=True)
-            watermark = ask_yes_no(f"6. 要在右下角加上小画家署名「{WATERMARK_TEXT}」吗？", default=True)
+            enhance_paper = ask_yes_no("6. 要开启「纸质画轻度提亮 & 色彩优化」吗？", default=True)
+            watermark = ask_yes_no(f"7. 要在右下角加上小画家署名「{WATERMARK_TEXT}」吗？", default=True)
 
         story = draft_story if draft_story else ask_multiline_story()
     else:
         title = args.title.strip()
         category = args.category.strip() or CATEGORIES[0]
+        album = args.album.strip()
         tags = [t.strip() for t in re.split(r"[,，、\s]+", args.tags) if t.strip()] or ["手绘"]
         tool_note = ""
         enhance_paper = not args.no_enhance
@@ -467,6 +505,7 @@ def main() -> None:
         rel_image_paths=rel_image_paths,
         story=story,
         tool_note=tool_note,
+        album=album,
     )
     post_path.write_text(post_content, encoding="utf-8")
     print(f"\n[成功] 新作品文章已生成：{post_path.relative_to(repo_root)}")

@@ -14,7 +14,7 @@
 ## 目录导航
 
 ```text
-ruilin.github.com/
+ruilin-art/
 ├── 发布新画作.bat             # 双击即可运行的极简发布入口
 ├── inbox/                     # 待发布画作箱（原图与归档不会上传到 GitHub）
 ├── _posts/                    # 博客文章（带 image 封面的文章会自动出现在「我的画廊」）

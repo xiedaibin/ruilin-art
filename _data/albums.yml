@@ -1,0 +1,30 @@
+# Ruiling 的小画馆 —— 画画本 / 作品专辑配置
+# 新增画画本时，只需在此添加一条记录（或在发布脚本中直接输入新画本名称也会自动分组）
+
+- id: touchmar-mini
+  title: "TouchMAR 迷你马克笔本"
+  subtitle: "小小方寸间的彩色奇遇：风景、童话、甜品与小动物"
+  cover: "/assets/img/albums/touchmar-mini-cover.jpg"
+  badge: "丙烯马克笔"
+  order: 1
+
+- id: kraft-book
+  title: "牛皮纸手工小书"
+  subtitle: "《关于这本书》—— 牛皮纸折页上的暖心祝福与美食小涂鸦"
+  cover: "/assets/img/albums/kraft-book-cover.jpg"
+  badge: "手工折页"
+  order: 2
+
+- id: yunnan-folk
+  title: "云南风情画本"
+  subtitle: "敦煌藻井封面的彩云之南：瓦猫、民族银饰与松果娃娃"
+  cover: "/assets/img/albums/yunnan-folk-cover.jpg"
+  badge: "民族风情"
+  order: 3
+
+- id: hand-newspaper
+  title: "手抄报"
+  subtitle: "图文并茂的语文主题小报与创意手绘排版"
+  cover: ""
+  badge: "主题手抄报"
+  order: 4
