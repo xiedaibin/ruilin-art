@@ -236,11 +236,38 @@
     });
   }
 
-  // 5. 全屏沉浸式画展灯箱 + 自动幻灯片放映
+  // 5. 全屏沉浸式画展灯箱 + 智能预加载自动幻灯片放映
   let currentSlides = [];
   let currentIndex = 0;
   let slideTimer = null;
+  let readyGuardTimer = null;
   let isPlaying = false;
+  let renderToken = 0;
+  const loadedHdCache = new Set();
+  const preloadingSet = new Set();
+
+  function preloadImage(src) {
+    if (!src || loadedHdCache.has(src) || preloadingSet.has(src)) return;
+    preloadingSet.add(src);
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = function () {
+      loadedHdCache.add(src);
+      preloadingSet.delete(src);
+    };
+    img.onerror = function () {
+      preloadingSet.delete(src);
+    };
+    img.src = src;
+  }
+
+  function preloadNeighbors(idx) {
+    const n = currentSlides.length;
+    if (n <= 1) return;
+    preloadImage(currentSlides[(idx + 1) % n].src);
+    if (n > 2) preloadImage(currentSlides[(idx + 2) % n].src);
+    if (n > 3) preloadImage(currentSlides[(idx - 1 + n) % n].src);
+  }
 
   function itemToSlide(item) {
     const album = item.getAttribute("data-album") || "";
@@ -255,10 +282,22 @@
       .join("  ");
     return {
       src: item.getAttribute("data-src") || "",
+      thumb: item.getAttribute("data-thumb") || "",
       title: item.getAttribute("data-title") || "",
       meta: [albumLabel, date, tags].filter(Boolean).join("  ·  "),
       url: item.getAttribute("data-url") || "",
     };
+  }
+
+  function clearSlideTimers() {
+    if (slideTimer) {
+      clearTimeout(slideTimer);
+      slideTimer = null;
+    }
+    if (readyGuardTimer) {
+      clearTimeout(readyGuardTimer);
+      readyGuardTimer = null;
+    }
   }
 
   function resetProgressBar(animate) {
@@ -272,14 +311,32 @@
     }
   }
 
+  function scheduleNextAfterReady(token) {
+    if (!isPlaying || token !== renderToken || currentSlides.length <= 1) return;
+    clearSlideTimers();
+    resetProgressBar(true);
+    slideTimer = setTimeout(function () {
+      if (!isPlaying || token !== renderToken) return;
+      currentIndex = (currentIndex + 1) % currentSlides.length;
+      renderSlide();
+    }, SLIDE_INTERVAL_MS);
+  }
+
   function renderSlide() {
     if (!currentSlides.length || !lbImgHost) return;
+    const token = ++renderToken;
+    clearSlideTimers();
+    resetProgressBar(false);
+
     const slide = currentSlides[currentIndex];
+    const hasHdCached = loadedHdCache.has(slide.src);
+    const initialSrc = hasHdCached ? slide.src : (slide.thumb || slide.src);
 
     lbImgHost.innerHTML = "";
     const img = document.createElement("img");
-    img.src = slide.src;
+    img.src = initialSrc;
     img.alt = slide.title;
+    img.decoding = "async";
     lbImgHost.appendChild(img);
 
     if (lbTitle) lbTitle.textContent = slide.title;
@@ -299,14 +356,66 @@
     if (lbPrev) lbPrev.style.display = hasMultiple ? "" : "none";
     if (lbNext) lbNext.style.display = hasMultiple ? "" : "none";
     if (lbPlayToggle) lbPlayToggle.style.display = hasMultiple ? "" : "none";
+
+    // 立即后台预加载后续两幅与上一幅高清 WebP，自动放映零卡顿
+    preloadNeighbors(currentIndex);
+
+    // 若高清图尚未就绪，先用已缓存缩略图秒显，再后台静默升级高清，并在就绪后开始倒计时
+    let countdownStarted = false;
+    function markReady() {
+      if (countdownStarted || token !== renderToken) return;
+      countdownStarted = true;
+      if (readyGuardTimer) {
+        clearTimeout(readyGuardTimer);
+        readyGuardTimer = null;
+      }
+      if (isPlaying) scheduleNextAfterReady(token);
+    }
+
+    if (slide.src && initialSrc !== slide.src) {
+      const hdLoader = new Image();
+      hdLoader.decoding = "async";
+      hdLoader.onload = function () {
+        loadedHdCache.add(slide.src);
+        if (token !== renderToken) return;
+        const swap = function () {
+          if (token !== renderToken) return;
+          img.src = slide.src;
+          markReady();
+        };
+        if (typeof hdLoader.decode === "function") {
+          hdLoader.decode().then(swap).catch(swap);
+        } else {
+          swap();
+        }
+      };
+      hdLoader.onerror = markReady;
+      hdLoader.src = slide.src;
+
+      // 弱网兜底：最多等 2.4 秒即启动倒计时（此时缩略图已清晰可见，不会卡死放映）
+      if (isPlaying) {
+        readyGuardTimer = setTimeout(markReady, 2400);
+      }
+    } else {
+      if (img.complete && img.naturalWidth > 0) {
+        loadedHdCache.add(slide.src);
+        markReady();
+      } else {
+        img.onload = function () {
+          loadedHdCache.add(slide.src);
+          markReady();
+        };
+        img.onerror = markReady;
+        if (isPlaying) {
+          readyGuardTimer = setTimeout(markReady, 2400);
+        }
+      }
+    }
   }
 
   function stopSlideshow() {
     isPlaying = false;
-    if (slideTimer) {
-      clearInterval(slideTimer);
-      slideTimer = null;
-    }
+    clearSlideTimers();
     resetProgressBar(false);
     if (lbPlayToggle) {
       lbPlayToggle.classList.remove("is-playing");
@@ -316,18 +425,14 @@
 
   function startSlideshow() {
     if (currentSlides.length <= 1) return;
-    stopSlideshow();
+    clearSlideTimers();
     isPlaying = true;
     if (lbPlayToggle) {
       lbPlayToggle.classList.add("is-playing");
       lbPlayToggle.textContent = "⏸ 暂停放映";
     }
-    resetProgressBar(true);
-    slideTimer = setInterval(function () {
-      currentIndex = (currentIndex + 1) % currentSlides.length;
-      renderSlide();
-      resetProgressBar(true);
-    }, SLIDE_INTERVAL_MS);
+    preloadNeighbors(currentIndex);
+    scheduleNextAfterReady(renderToken);
   }
 
   function openSlides(slides, startIdx, autoPlay) {
@@ -335,16 +440,16 @@
     currentSlides = slides;
     currentIndex = startIdx >= 0 && startIdx < slides.length ? startIdx : 0;
 
-    renderSlide();
+    isPlaying = Boolean(autoPlay && currentSlides.length > 1);
+    if (lbPlayToggle) {
+      lbPlayToggle.classList.toggle("is-playing", isPlaying);
+      lbPlayToggle.textContent = isPlaying ? "⏸ 暂停放映" : "▶ 自动放映";
+    }
+
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-
-    if (autoPlay && currentSlides.length > 1) {
-      startSlideshow();
-    } else {
-      stopSlideshow();
-    }
+    renderSlide();
   }
 
   function openLightboxForItems(list, targetItem, autoPlay) {
@@ -365,9 +470,6 @@
     if (currentSlides.length <= 1) return;
     currentIndex = (currentIndex + delta + currentSlides.length) % currentSlides.length;
     renderSlide();
-    if (isPlaying) {
-      startSlideshow();
-    }
   }
 
   // 在捕获阶段拦截画廊内部 Chirpy 自动注入的 a.popup 链接，防止与专属画展灯箱双弹冲突
@@ -391,6 +493,7 @@
           [
             {
               src: coverBtn.getAttribute("data-cover-src") || "",
+              thumb: coverBtn.getAttribute("data-cover-thumb") || "",
               title: coverBtn.getAttribute("data-cover-title") || "画本封面",
               meta: coverBtn.getAttribute("data-cover-meta") || "",
               url: "",
@@ -425,6 +528,7 @@
         [
           {
             src: btn.getAttribute("data-cover-src") || "",
+            thumb: btn.getAttribute("data-cover-thumb") || "",
             title: btn.getAttribute("data-cover-title") || "画本封面",
             meta: btn.getAttribute("data-cover-meta") || "",
             url: "",
@@ -515,6 +619,47 @@
       else startSlideshow();
     }
   });
+
+  // 6. 轻触/悬停预取详情页 HTML，点击「看故事」更接近瞬开
+  const prefetchedDocs = new Set();
+  function prefetchDoc(href) {
+    if (!href || prefetchedDocs.has(href)) return;
+    try {
+      const url = new URL(href, window.location.origin);
+      if (url.origin !== window.location.origin) return;
+      prefetchedDocs.add(href);
+      const link = document.createElement("link");
+      link.rel = "prefetch";
+      link.as = "document";
+      link.href = url.href;
+      document.head.appendChild(link);
+    } catch (e) {}
+  }
+
+  studio.addEventListener(
+    "touchstart",
+    function (e) {
+      const a = e.target.closest(".art-story-link");
+      if (a) prefetchDoc(a.getAttribute("href"));
+    },
+    { passive: true }
+  );
+  studio.addEventListener(
+    "pointerover",
+    function (e) {
+      const a = e.target.closest(".art-story-link");
+      if (a) prefetchDoc(a.getAttribute("href"));
+    },
+    { passive: true }
+  );
+  if (lbStoryLink) {
+    lbStoryLink.addEventListener("touchstart", function () {
+      prefetchDoc(lbStoryLink.getAttribute("href"));
+    }, { passive: true });
+    lbStoryLink.addEventListener("pointerenter", function () {
+      prefetchDoc(lbStoryLink.getAttribute("href"));
+    }, { passive: true });
+  }
 
   // 初始化：如果从首页画本架带 ?album=... 参数跳转而来，自动打开对应画本展厅
   let initialAlbum = "all";

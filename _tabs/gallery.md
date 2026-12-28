@@ -170,12 +170,18 @@ order: 1
           <div class="art-album-header-main">
             {% if alb.cover and alb.cover != "" %}
             {% assign cover_thumb = alb.cover | replace: ".jpg", "-thumb.webp" | replace: ".jpeg", "-thumb.webp" | replace: ".png", "-thumb.webp" %}
+            {% assign cover_hd = alb.cover | replace: ".jpg", "-hd.webp" | replace: ".jpeg", "-hd.webp" | replace: ".png", "-hd.webp" %}
             {% if static_paths contains cover_thumb %}
               {% assign cover_display = cover_thumb %}
             {% else %}
               {% assign cover_display = alb.cover %}
             {% endif %}
-            <div role="button" tabindex="0" class="art-album-cover-btn" data-cover-src="{{ alb.cover | relative_url }}" data-cover-title="{{ alb.title | escape }} · 画本封面" data-cover-meta="{{ alb.subtitle | escape }}" aria-label="放大查看{{ alb.title | escape }}封面">
+            {% if static_paths contains cover_hd %}
+              {% assign cover_hd_display = cover_hd %}
+            {% else %}
+              {% assign cover_hd_display = alb.cover %}
+            {% endif %}
+            <div role="button" tabindex="0" class="art-album-cover-btn" data-cover-src="{{ cover_hd_display | relative_url }}" data-cover-thumb="{{ cover_display | relative_url }}" data-cover-title="{{ alb.title | escape }} · 画本封面" data-cover-meta="{{ alb.subtitle | escape }}" aria-label="放大查看{{ alb.title | escape }}封面">
               <img class="art-album-cover-img" src="{{ cover_display | relative_url }}" alt="{{ alb.title | escape }}封面" decoding="async">
             </div>
             {% else %}
@@ -205,16 +211,23 @@ order: 1
           {% for post in alb_posts %}
             {% assign img_src = post.image.path | default: post.image %}
             {% assign img_thumb = img_src | replace: ".jpg", "-thumb.webp" | replace: ".jpeg", "-thumb.webp" | replace: ".png", "-thumb.webp" %}
+            {% assign img_hd = img_src | replace: ".jpg", "-hd.webp" | replace: ".jpeg", "-hd.webp" | replace: ".png", "-hd.webp" %}
             {% if static_paths contains img_thumb %}
               {% assign display_img = img_thumb %}
             {% else %}
               {% assign display_img = img_src %}
             {% endif %}
+            {% if static_paths contains img_hd %}
+              {% assign hd_img = img_hd %}
+            {% else %}
+              {% assign hd_img = img_src %}
+            {% endif %}
             {% assign img_alt = post.image.alt | default: post.title %}
             {% assign tag_list = post.tags | join: "|" %}
             <article class="art-item"
               data-album="{{ alb.title | escape }}"
-              data-src="{{ img_src | relative_url }}"
+              data-src="{{ hd_img | relative_url }}"
+              data-thumb="{{ display_img | relative_url }}"
               data-title="{{ post.title | escape }}"
               data-date="{{ post.date | date: '%Y-%m-%d' }}"
               data-tags="{{ tag_list | escape }}"
@@ -269,16 +282,23 @@ order: 1
             {% for post in ex_posts %}
               {% assign img_src = post.image.path | default: post.image %}
               {% assign img_thumb = img_src | replace: ".jpg", "-thumb.webp" | replace: ".jpeg", "-thumb.webp" | replace: ".png", "-thumb.webp" %}
+              {% assign img_hd = img_src | replace: ".jpg", "-hd.webp" | replace: ".jpeg", "-hd.webp" | replace: ".png", "-hd.webp" %}
               {% if static_paths contains img_thumb %}
                 {% assign display_img = img_thumb %}
               {% else %}
                 {% assign display_img = img_src %}
               {% endif %}
+              {% if static_paths contains img_hd %}
+                {% assign hd_img = img_hd %}
+              {% else %}
+                {% assign hd_img = img_src %}
+              {% endif %}
               {% assign img_alt = post.image.alt | default: post.title %}
               {% assign tag_list = post.tags | join: "|" %}
               <article class="art-item"
                 data-album="{{ ex | escape }}"
-                data-src="{{ img_src | relative_url }}"
+                data-src="{{ hd_img | relative_url }}"
+                data-thumb="{{ display_img | relative_url }}"
                 data-title="{{ post.title | escape }}"
                 data-date="{{ post.date | date: '%Y-%m-%d' }}"
                 data-tags="{{ tag_list | escape }}"
@@ -334,16 +354,23 @@ order: 1
           {% unless post.album and post.album != "" %}
             {% assign img_src = post.image.path | default: post.image %}
             {% assign img_thumb = img_src | replace: ".jpg", "-thumb.webp" | replace: ".jpeg", "-thumb.webp" | replace: ".png", "-thumb.webp" %}
+            {% assign img_hd = img_src | replace: ".jpg", "-hd.webp" | replace: ".jpeg", "-hd.webp" | replace: ".png", "-hd.webp" %}
             {% if static_paths contains img_thumb %}
               {% assign display_img = img_thumb %}
             {% else %}
               {% assign display_img = img_src %}
             {% endif %}
+            {% if static_paths contains img_hd %}
+              {% assign hd_img = img_hd %}
+            {% else %}
+              {% assign hd_img = img_src %}
+            {% endif %}
             {% assign img_alt = post.image.alt | default: post.title %}
             {% assign tag_list = post.tags | join: "|" %}
             <article class="art-item"
               data-album="__ungrouped__"
-              data-src="{{ img_src | relative_url }}"
+              data-src="{{ hd_img | relative_url }}"
+              data-thumb="{{ display_img | relative_url }}"
               data-title="{{ post.title | escape }}"
               data-date="{{ post.date | date: '%Y-%m-%d' }}"
               data-tags="{{ tag_list | escape }}"

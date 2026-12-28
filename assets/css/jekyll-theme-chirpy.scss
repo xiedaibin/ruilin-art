@@ -1419,15 +1419,8 @@ footer.studio-footer {
   box-shadow: inset 0 2px 6px rgba(72, 50, 30, 0.16);
 }
 
-.artwork-frame-mat a.popup.img-link {
-  display: block;
-  margin: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.artwork-frame-mat a.popup.img-link.shimmer::before {
-  display: none !important;
+.artwork-frame-mat.is-zoomable {
+  cursor: zoom-in;
 }
 
 .artwork-frame-mat img.artwork-main-img {
@@ -1439,6 +1432,102 @@ footer.studio-footer {
   margin: 0 auto;
   border-radius: 2px;
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.14);
+  transition: transform 0.28s ease;
+}
+
+.artwork-frame-mat.is-zoomable:hover img.artwork-main-img {
+  transform: scale(1.01);
+}
+
+/* 详情页全屏放大细赏弹窗 */
+.artwork-zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  background: rgba(14, 13, 18, 0.95);
+  color: #ffffff;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+
+.artwork-zoom-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.artwork-zoom-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+}
+
+.artwork-zoom-title {
+  font-family: var(--font-art);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fffaf0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artwork-zoom-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.artwork-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.88rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff !important;
+  font-family: var(--font-art);
+  font-size: 0.83rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.artwork-zoom-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.artwork-zoom-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem 1.4rem;
+}
+
+.artwork-zoom-mat {
+  padding: 10px;
+  border-radius: 6px;
+  background: #fcfaf5;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.artwork-zoom-mat img {
+  display: block;
+  max-width: calc(100vw - 3rem);
+  max-height: calc(100vh - 6.5rem);
+  object-fit: contain;
+  border-radius: 2px;
 }
 
 .artwork-zoom-hint {

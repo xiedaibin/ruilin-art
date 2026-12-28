@@ -271,4 +271,27 @@
       );
     }
   }
+  // 轻触/悬停预取目标详情页与画廊 HTML（事件委托同时覆盖首屏与瀑布流后续加载卡片）
+  const homeRoot = document.getElementById("studioHome");
+  if (homeRoot) {
+    const prefetched = new Set();
+    const prefetchLink = function (target) {
+      const a = target && target.closest("a.studio-pin-link, a.studio-easel-frame-link, a.studio-book-card");
+      if (!a) return;
+      const href = a.getAttribute("href");
+      if (!href || prefetched.has(href)) return;
+      try {
+        const url = new URL(href, window.location.origin);
+        if (url.origin !== window.location.origin) return;
+        prefetched.add(href);
+        const link = document.createElement("link");
+        link.rel = "prefetch";
+        link.as = "document";
+        link.href = url.href;
+        document.head.appendChild(link);
+      } catch (e) {}
+    };
+    homeRoot.addEventListener("touchstart", function (e) { prefetchLink(e.target); }, { passive: true });
+    homeRoot.addEventListener("pointerover", function (e) { prefetchLink(e.target); }, { passive: true });
+  }
 })();

@@ -11,6 +11,7 @@ script_includes:
 
 {% include lang.html %}
 {% include toc-status.html %}
+{% assign static_paths = site.static_files | map: 'path' %}
 
 <article class="artwork-post px-1" data-toc="{{ enable_toc }}">
   <div class="artwork-back-bar">
@@ -30,18 +31,44 @@ script_includes:
   <header>
     {% if page.image %}
       {% assign img_src = page.image.path | default: page.image %}
+      {% assign img_thumb = img_src | replace: '.jpg', '-thumb.webp' | replace: '.jpeg', '-thumb.webp' | replace: '.png', '-thumb.webp' %}
+      {% assign img_hd = img_src | replace: '.jpg', '-hd.webp' | replace: '.jpeg', '-hd.webp' | replace: '.png', '-hd.webp' %}
+      {% if static_paths contains img_thumb %}
+        {% assign thumb_display = img_thumb %}
+      {% else %}
+        {% assign thumb_display = img_src %}
+      {% endif %}
+      {% if static_paths contains img_hd %}
+        {% assign hd_display = img_hd %}
+      {% else %}
+        {% assign hd_display = img_src %}
+      {% endif %}
       {% assign img_alt = page.image.alt | default: page.title %}
       <div class="artwork-stage">
         <div class="artwork-frame-outer">
-          <div class="artwork-frame-mat">
+          <div
+            id="artworkZoomTrigger"
+            class="artwork-frame-mat is-zoomable"
+            role="button"
+            tabindex="0"
+            aria-label="点击全屏欣赏高清原图：{{ img_alt | xml_escape }}"
+            data-title="{{ page.title | xml_escape }}"
+            data-hd-src="{{ hd_display | relative_url }}"
+            data-orig-src="{{ img_src | relative_url }}"
+          >
             <img
-              src="{{ img_src | relative_url }}"
+              id="artworkMainImg"
+              src="{{ thumb_display | relative_url }}"
+              data-hd-src="{{ hd_display | relative_url }}"
+              data-orig-src="{{ img_src | relative_url }}"
               class="artwork-main-img{% if page.image.no_bg %} no-bg{% endif %}"
               alt="{{ img_alt | xml_escape }}"
+              fetchpriority="high"
+              decoding="async"
             >
           </div>
         </div>
-        <div class="artwork-zoom-hint">点击画作可全屏细看笔触与纸面细节</div>
+        <div id="artworkZoomHint" class="artwork-zoom-hint">点击画作可全屏细看笔触与纸面细节</div>
       </div>
     {% endif %}
 
@@ -153,3 +180,27 @@ script_includes:
     </div>
   </div>
 </article>
+
+{% if page.image %}
+  <div id="artworkZoomModal" class="artwork-zoom-modal" aria-hidden="true" role="dialog" aria-label="全屏细看画作原图">
+    <div class="artwork-zoom-topbar">
+      <span id="artworkZoomTitle" class="artwork-zoom-title">{{ page.title }}</span>
+      <div class="artwork-zoom-actions">
+        <a id="artworkOrigLink" class="artwork-zoom-btn" href="{{ img_src | relative_url }}" target="_blank" rel="noopener">查看原始大图</a>
+        <button type="button" id="artworkZoomClose" class="artwork-zoom-btn" aria-label="关闭全屏">✕ 关闭</button>
+      </div>
+    </div>
+    <div id="artworkZoomStage" class="artwork-zoom-stage">
+      <div class="artwork-zoom-mat">
+        <img
+          id="artworkZoomImg"
+          src="{{ thumb_display | relative_url }}"
+          alt="{{ img_alt | xml_escape }}"
+          decoding="async"
+        >
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<script defer src="{{ '/assets/js/studio-post.js' | relative_url }}"></script>
