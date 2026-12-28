@@ -29,27 +29,32 @@
   const lbPlayToggle = document.getElementById("artLbPlayToggle");
   const lbProgressBar = document.getElementById("artLbProgressBar");
 
-  const STORAGE_STYLE = "ruilin_art_gallery_style";
+  const STORAGE_STYLE = "ruilin_art_gallery_style_v2";
   const STORAGE_NIGHT = "ruilin_art_gallery_night";
+  const VALID_STYLES = ["studio", "museum", "polaroid", "minimal"];
   const SLIDE_INTERVAL_MS = 4500;
 
   let activeAlbum = "all";
   let activeTag = "all";
 
   const TAPE_PALETTE = [
-    "rgba(255, 173, 173, 0.78)",
-    "rgba(255, 214, 165, 0.80)",
-    "rgba(202, 255, 191, 0.78)",
-    "rgba(155, 246, 255, 0.76)",
-    "rgba(189, 178, 255, 0.78)",
-    "rgba(255, 198, 255, 0.76)",
+    "rgba(246, 184, 158, 0.78)",
+    "rgba(248, 220, 140, 0.82)",
+    "rgba(168, 220, 178, 0.78)",
+    "rgba(165, 212, 245, 0.78)",
+    "rgba(202, 188, 245, 0.78)",
+    "rgba(247, 198, 214, 0.78)",
   ];
 
-  // 为每张画赋予稳定的俏皮倾斜角与和纸胶带配色（拍立得模式生效）
+  // 为每张画赋予稳定的俏皮倾斜角、木夹角度与和纸胶带配色
   items.forEach(function (item, idx) {
-    const angles = [-1.6, 1.3, -0.9, 1.7, -1.2, 0.8];
+    const polaroidAngles = [-1.6, 1.3, -0.9, 1.7, -1.2, 0.8];
+    const studioAngles = [-0.65, 0.55, -0.4, 0.65, -0.5, 0.4];
+    const clipRots = [-5, 4, -3, 5, -4, 3];
     const tapeRots = [-4, 3, -2, 4, -3, 2];
-    item.style.setProperty("--card-rot", angles[idx % angles.length] + "deg");
+    item.style.setProperty("--card-rot", polaroidAngles[idx % polaroidAngles.length] + "deg");
+    item.style.setProperty("--studio-rot", studioAngles[idx % studioAngles.length] + "deg");
+    item.style.setProperty("--clip-rot", clipRots[idx % clipRots.length] + "deg");
     item.style.setProperty("--tape-rot", tapeRots[idx % tapeRots.length] + "deg");
     item.style.setProperty("--tape-color", TAPE_PALETTE[idx % TAPE_PALETTE.length]);
   });
@@ -105,16 +110,41 @@
     }
   }
 
+  function selectAlbum(albumName, updateUrl) {
+    const matchedBtn = albumBtns.find(function (b) {
+      return b.getAttribute("data-album-filter") === albumName;
+    });
+    activeAlbum = matchedBtn ? albumName : "all";
+
+    albumBtns.forEach(function (b) {
+      const active = b.getAttribute("data-album-filter") === activeAlbum;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    if (updateUrl && window.history && window.history.replaceState) {
+      try {
+        const url = new URL(window.location.href);
+        if (activeAlbum === "all") url.searchParams.delete("album");
+        else url.searchParams.set("album", activeAlbum);
+        window.history.replaceState(null, "", url.toString());
+      } catch (e) {}
+    }
+
+    applyFilters();
+  }
+
   // 画本切换按钮
   albumBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
-      activeAlbum = btn.getAttribute("data-album-filter") || "all";
-      albumBtns.forEach(function (b) {
-        const active = b === btn;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      applyFilters();
+      selectAlbum(btn.getAttribute("data-album-filter") || "all", true);
+    });
+  });
+
+  // 禁止画本切换缩略图内被 Chirpy 自动包裹的 popup 链接拦截切换点击
+  studio.querySelectorAll(".art-album-pill a.popup").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
     });
   });
 
@@ -129,8 +159,9 @@
     });
   });
 
-  // 2. 展厅风格切换（美术馆画框 / 手账拍立得 / 极简瀑布流）
+  // 2. 展厅风格切换（晾画墙 / 美术馆 / 拍立得 / 纯享墙）
   function setGalleryStyle(style) {
+    if (VALID_STYLES.indexOf(style) === -1) style = "studio";
     studio.setAttribute("data-style", style);
     styleBtns.forEach(function (btn) {
       const active = btn.getAttribute("data-style-target") === style;
@@ -150,17 +181,18 @@
 
   try {
     const savedStyle = localStorage.getItem(STORAGE_STYLE);
-    if (savedStyle && ["museum", "polaroid", "minimal"].indexOf(savedStyle) !== -1) {
+    if (savedStyle && VALID_STYLES.indexOf(savedStyle) !== -1) {
       setGalleryStyle(savedStyle);
     }
   } catch (e) {}
 
-  // 3. 夜间展厅射灯开关
+  // 3. 夜间美术馆射灯开关
   function setNightMode(isNight) {
     studio.classList.toggle("is-night", isNight);
     if (nightBtn) {
       nightBtn.classList.toggle("is-night-active", isNight);
-      nightBtn.textContent = isNight ? "☀️ 开灯看画" : "🌙 夜间射灯";
+      const label = nightBtn.querySelector(".art-night-label");
+      if (label) label.textContent = isNight ? "开灯看画" : "夜间射灯";
     }
     try {
       localStorage.setItem(STORAGE_NIGHT, isNight ? "1" : "0");
@@ -190,8 +222,8 @@
         const rect = frame.getBoundingClientRect();
         const px = (e.clientX - rect.left) / rect.width;
         const py = (e.clientY - rect.top) / rect.height;
-        const rotY = (px - 0.5) * 10;
-        const rotX = (0.5 - py) * 10;
+        const rotY = (px - 0.5) * 9;
+        const rotX = (0.5 - py) * 9;
         frame.style.setProperty("--glare-x", Math.round(px * 100) + "%");
         frame.style.setProperty("--glare-y", Math.round(py * 100) + "%");
         frame.style.transform =
@@ -338,19 +370,57 @@
     }
   }
 
-  // 点击画框打开灯箱（点「看故事」链接时正常跳转）
+  // 在捕获阶段拦截画廊内部 Chirpy 自动注入的 a.popup 链接，防止与专属画展灯箱双弹冲突
+  studio.addEventListener(
+    "click",
+    function (e) {
+      const popupLink = e.target.closest("a.popup");
+      if (!popupLink) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const item = popupLink.closest(".art-item");
+      if (item) {
+        openLightboxForItems(getVisibleItems(), item, false);
+        return;
+      }
+
+      const coverBtn = popupLink.closest(".art-album-cover-btn");
+      if (coverBtn) {
+        openSlides(
+          [
+            {
+              src: coverBtn.getAttribute("data-cover-src") || "",
+              title: coverBtn.getAttribute("data-cover-title") || "画本封面",
+              meta: coverBtn.getAttribute("data-cover-meta") || "",
+              url: "",
+            },
+          ],
+          0,
+          false
+        );
+      }
+    },
+    true
+  );
+
+  // 点击画框打开专属画展灯箱（仅放行「看故事」链接）
   items.forEach(function (item) {
     const frame = item.querySelector(".art-frame");
     if (!frame) return;
     frame.addEventListener("click", function (e) {
-      if (e.target.closest("a")) return;
+      if (e.target.closest(".art-story-link")) return;
       openLightboxForItems(getVisibleItems(), item, false);
     });
   });
 
   // 点击画本封面缩略图可全屏查看封面
   albumCoverBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
+    function openCover(e) {
+      if (e && e.target && e.target.closest("a.popup")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       openSlides(
         [
           {
@@ -363,10 +433,17 @@
         0,
         false
       );
+    }
+    btn.addEventListener("click", openCover);
+    btn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openCover(e);
+      }
     });
   });
 
-  // 各画本独立「▶ 放映本册」按钮
+  // 各画本独立「放映本册」按钮
   albumPlayBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       const alb = btn.getAttribute("data-play-album") || "";
@@ -439,6 +516,13 @@
     }
   });
 
-  // 初始化
-  applyFilters();
+  // 初始化：如果从首页画本架带 ?album=... 参数跳转而来，自动打开对应画本展厅
+  let initialAlbum = "all";
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramAlbum = params.get("album");
+    if (paramAlbum) initialAlbum = paramAlbum;
+  } catch (e) {}
+
+  selectAlbum(initialAlbum, false);
 })();

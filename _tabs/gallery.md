@@ -51,33 +51,52 @@ order: 1
 {% if ungrouped_count > 0 %}
   {% assign active_album_count = active_album_count | plus: 1 %}
 {% endif %}
-<div id="artStudio" class="art-studio" data-style="museum">
+<div id="artStudio" class="art-studio" data-style="studio">
   <div class="art-hero">
     <div class="art-hero-intro">
-      <div class="art-hero-badge">✨ 线上个人美术馆</div>
-      <div class="art-hero-title">每一幅手绘，都是一个小世界</div>
+      <div class="art-hero-badge">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a10 10 0 0 0 0 20c1.6 0 2.5-1.1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.1.9-2 2-2h2.2A4.5 4.5 0 0 0 22 10.3C22 5.7 17.5 2 12 2z"/>
+          <circle cx="7.5" cy="10.5" r="1.1" fill="#e76f51" stroke="none"/>
+          <circle cx="11" cy="7.2" r="1.1" fill="#f4c95d" stroke="none"/>
+          <circle cx="15.2" cy="7.8" r="1.1" fill="#76b583" stroke="none"/>
+        </svg>
+        <span>阳光画室 · 个人小美术馆</span>
+      </div>
+      <div class="art-hero-title">每一幅手绘，都是阳光下慢慢长大的一页故事</div>
       <div class="art-hero-stats">
         <span>已展出 <strong>{{ art_posts.size }}</strong> 幅作品</span>
         <span>·</span>
-        <span>收录 <strong>{{ active_album_count }}</strong> 个画本/专辑</span>
+        <span>收录 <strong>{{ active_album_count }}</strong> 个画本展厅</span>
         <span>·</span>
         <span><strong>{{ tag_count }}</strong> 种画材与主题</span>
         <span>·</span>
-        <span>点击画作可全屏欣赏原图</span>
+        <span>点击画作可全屏细赏原图</span>
       </div>
     </div>
     {% if art_posts.size > 0 %}
     <div class="art-hero-actions">
-      <button type="button" id="artSlideshowBtn" class="art-action-btn is-primary">▶ 放映画展</button>
-      <button type="button" id="artRandomBtn" class="art-action-btn">🎲 随机赏画</button>
-      <button type="button" id="artNightBtn" class="art-action-btn">🌙 夜间射灯</button>
+      <button type="button" id="artSlideshowBtn" class="art-action-btn is-primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span>放映画展</span>
+      </button>
+      <button type="button" id="artRandomBtn" class="art-action-btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.2 4.6.5-3.4 3.1.9 4.5L12 13l-4 2.3.9-4.5-3.4-3.1 4.6-.5z"/></svg>
+        <span>随机赏画</span>
+      </button>
+      <button type="button" id="artNightBtn" class="art-action-btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span class="art-night-label">夜间射灯</span>
+      </button>
     </div>
     {% endif %}
   </div>
   {% if art_posts.size > 0 %}
   <div class="art-album-bar" role="tablist" aria-label="按画画本切换展厅">
     <button type="button" class="art-album-pill is-active" data-album-filter="all" role="tab" aria-selected="true">
-      <span class="art-album-pill-icon">📚</span>
+      <span class="art-album-pill-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
       <span>全部画本</span>
       <span class="art-album-pill-count">{{ art_posts.size }}</span>
     </button>
@@ -86,9 +105,11 @@ order: 1
       {% if alb_posts.size > 0 %}
       <button type="button" class="art-album-pill" data-album-filter="{{ alb.title | escape }}" role="tab" aria-selected="false">
         {% if alb.cover and alb.cover != "" %}
-        <img class="art-album-pill-thumb" src="{{ alb.cover | relative_url }}" alt="{{ alb.title | escape }}" loading="lazy">
+        <span class="art-album-pill-thumb" style="background-image: url('{{ alb.cover | relative_url }}');" aria-hidden="true"></span>
         {% else %}
-        <span class="art-album-pill-icon">📰</span>
+        <span class="art-album-pill-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
         {% endif %}
         <span>{{ alb.title }}</span>
         <span class="art-album-pill-count">{{ alb_posts.size }}</span>
@@ -99,7 +120,9 @@ order: 1
       {% if ex != "" %}
         {% assign ex_posts = art_posts | where: "album", ex %}
         <button type="button" class="art-album-pill" data-album-filter="{{ ex | escape }}" role="tab" aria-selected="false">
-          <span class="art-album-pill-icon">🎨</span>
+          <span class="art-album-pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
+          </span>
           <span>{{ ex }}</span>
           <span class="art-album-pill-count">{{ ex_posts.size }}</span>
         </button>
@@ -107,7 +130,9 @@ order: 1
     {% endfor %}
     {% if ungrouped_count > 0 %}
     <button type="button" class="art-album-pill" data-album-filter="__ungrouped__" role="tab" aria-selected="false">
-      <span class="art-album-pill-icon">✨</span>
+      <span class="art-album-pill-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.2 4.6.5-3.4 3.1.9 4.5L12 13l-4 2.3.9-4.5-3.4-3.1 4.6-.5z"/></svg>
+      </span>
       <span>日常与开馆纪念</span>
       <span class="art-album-pill-count">{{ ungrouped_count }}</span>
     </button>
@@ -115,32 +140,35 @@ order: 1
   </div>
   <div class="art-toolbar">
     <div class="art-filter-bar" role="group" aria-label="按标签筛选画作">
-      <button type="button" class="art-filter-pill is-active" data-tag="all">全部标签</button>
+      <button type="button" class="art-filter-pill is-active" data-tag="all">全部灵感</button>
       {% for t in raw_tags %}
         {% if t != "" %}
         <button type="button" class="art-filter-pill" data-tag="{{ t | escape }}">#{{ t }}</button>
         {% endif %}
       {% endfor %}
     </div>
-    <div class="art-style-switcher" role="group" aria-label="切换展厅风格">
-      <button type="button" class="art-style-btn is-active" data-style-target="museum" aria-pressed="true">🖼️ 美术馆</button>
-      <button type="button" class="art-style-btn" data-style-target="polaroid" aria-pressed="false">📷 拍立得</button>
-      <button type="button" class="art-style-btn" data-style-target="minimal" aria-pressed="false">✨ 瀑布流</button>
+    <div class="art-style-switcher" role="group" aria-label="切换布展风格">
+      <button type="button" class="art-style-btn is-active" data-style-target="studio" aria-pressed="true">晾画墙</button>
+      <button type="button" class="art-style-btn" data-style-target="museum" aria-pressed="false">美术馆</button>
+      <button type="button" class="art-style-btn" data-style-target="polaroid" aria-pressed="false">拍立得</button>
+      <button type="button" class="art-style-btn" data-style-target="minimal" aria-pressed="false">纯享墙</button>
     </div>
   </div>
   <div id="artAlbumsHost" class="art-albums-host">
     {% for alb in configured_albums %}
       {% assign alb_posts = art_posts | where: "album", alb.title %}
       {% if alb_posts.size > 0 %}
-      <section class="art-album-section" data-album="{{ alb.title | escape }}">
+      <section class="art-album-section" data-album="{{ alb.title | escape }}" data-album-theme="{{ alb.id | default: 'default' | escape }}">
         <header class="art-album-header">
           <div class="art-album-header-main">
             {% if alb.cover and alb.cover != "" %}
-            <button type="button" class="art-album-cover-btn" data-cover-src="{{ alb.cover | relative_url }}" data-cover-title="{{ alb.title | escape }} · 画本封面" data-cover-meta="{{ alb.subtitle | escape }}" aria-label="放大查看{{ alb.title | escape }}封面">
-              <img class="art-album-cover-img" src="{{ alb.cover | relative_url }}" alt="{{ alb.title | escape }}封面" loading="lazy">
-            </button>
+            <div role="button" tabindex="0" class="art-album-cover-btn" data-cover-src="{{ alb.cover | relative_url }}" data-cover-title="{{ alb.title | escape }} · 画本封面" data-cover-meta="{{ alb.subtitle | escape }}" aria-label="放大查看{{ alb.title | escape }}封面">
+              <img class="art-album-cover-img" src="{{ alb.cover | relative_url }}" alt="{{ alb.title | escape }}封面">
+            </div>
             {% else %}
-            <div class="art-album-cover-placeholder" aria-hidden="true">📰</div>
+            <div class="art-album-cover-placeholder" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </div>
             {% endif %}
             <div class="art-album-info">
               <div class="art-album-title-row">
@@ -155,7 +183,10 @@ order: 1
               {% endif %}
             </div>
           </div>
-          <button type="button" class="art-action-btn art-album-play-btn" data-play-album="{{ alb.title | escape }}">▶ 放映本册</button>
+          <button type="button" class="art-action-btn art-album-play-btn" data-play-album="{{ alb.title | escape }}">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <span>放映本册</span>
+          </button>
         </header>
         <div class="art-masonry" data-cols="{% if alb_posts.size <= 1 %}1{% elsif alb_posts.size == 2 %}2{% else %}3{% endif %}">
           {% for post in alb_posts %}
@@ -170,11 +201,12 @@ order: 1
               data-tags="{{ tag_list | escape }}"
               data-url="{{ post.url | relative_url }}">
               <div class="art-spotlight" aria-hidden="true"></div>
+              <div class="art-clip" aria-hidden="true"></div>
               <div class="art-tape" aria-hidden="true"></div>
               <div class="art-frame">
                 <div class="art-glare" aria-hidden="true"></div>
                 <div class="art-mat">
-                  <img class="art-img" src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}" loading="lazy">
+                  <img class="art-img" src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}">
                 </div>
                 <div class="art-plaque">
                   <div class="art-plaque-title">{{ post.title }}</div>
@@ -196,10 +228,12 @@ order: 1
     {% for ex in extra_albums %}
       {% if ex != "" %}
         {% assign ex_posts = art_posts | where: "album", ex %}
-        <section class="art-album-section" data-album="{{ ex | escape }}">
+        <section class="art-album-section" data-album="{{ ex | escape }}" data-album-theme="default">
           <header class="art-album-header">
             <div class="art-album-header-main">
-              <div class="art-album-cover-placeholder" aria-hidden="true">🎨</div>
+              <div class="art-album-cover-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0 0 20c1.6 0 2.5-1.1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.1.9-2 2-2h2.2A4.5 4.5 0 0 0 22 10.3C22 5.7 17.5 2 12 2z"/></svg>
+              </div>
               <div class="art-album-info">
                 <div class="art-album-title-row">
                   <h2 class="art-album-title">{{ ex }}</h2>
@@ -207,7 +241,10 @@ order: 1
                 </div>
               </div>
             </div>
-            <button type="button" class="art-action-btn art-album-play-btn" data-play-album="{{ ex | escape }}">▶ 放映本册</button>
+            <button type="button" class="art-action-btn art-album-play-btn" data-play-album="{{ ex | escape }}">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <span>放映本册</span>
+            </button>
           </header>
           <div class="art-masonry" data-cols="{% if ex_posts.size <= 1 %}1{% elsif ex_posts.size == 2 %}2{% else %}3{% endif %}">
             {% for post in ex_posts %}
@@ -222,11 +259,12 @@ order: 1
                 data-tags="{{ tag_list | escape }}"
                 data-url="{{ post.url | relative_url }}">
                 <div class="art-spotlight" aria-hidden="true"></div>
+                <div class="art-clip" aria-hidden="true"></div>
                 <div class="art-tape" aria-hidden="true"></div>
                 <div class="art-frame">
                   <div class="art-glare" aria-hidden="true"></div>
                   <div class="art-mat">
-                    <img class="art-img" src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}" loading="lazy">
+                    <img class="art-img" src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}">
                   </div>
                   <div class="art-plaque">
                     <div class="art-plaque-title">{{ post.title }}</div>
@@ -246,10 +284,12 @@ order: 1
       {% endif %}
     {% endfor %}
     {% if ungrouped_count > 0 %}
-    <section class="art-album-section" data-album="__ungrouped__">
+    <section class="art-album-section" data-album="__ungrouped__" data-album-theme="memorial">
       <header class="art-album-header">
         <div class="art-album-header-main">
-          <div class="art-album-cover-placeholder" aria-hidden="true">✨</div>
+          <div class="art-album-cover-placeholder" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.2 4.6.5-3.4 3.1.9 4.5L12 13l-4 2.3.9-4.5-3.4-3.1 4.6-.5z"/></svg>
+          </div>
           <div class="art-album-info">
             <div class="art-album-title-row">
               <h2 class="art-album-title">日常与开馆纪念</h2>
@@ -259,7 +299,10 @@ order: 1
             <p class="art-album-subtitle">小画馆开馆留念与未归入画本的随手涂鸦</p>
           </div>
         </div>
-        <button type="button" class="art-action-btn art-album-play-btn" data-play-album="__ungrouped__">▶ 放映本册</button>
+        <button type="button" class="art-action-btn art-album-play-btn" data-play-album="__ungrouped__">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span>放映本册</span>
+        </button>
       </header>
       <div class="art-masonry" data-cols="{% if ungrouped_count <= 1 %}1{% elsif ungrouped_count == 2 %}2{% else %}3{% endif %}">
         {% for post in art_posts %}
@@ -275,11 +318,12 @@ order: 1
               data-tags="{{ tag_list | escape }}"
               data-url="{{ post.url | relative_url }}">
               <div class="art-spotlight" aria-hidden="true"></div>
+              <div class="art-clip" aria-hidden="true"></div>
               <div class="art-tape" aria-hidden="true"></div>
               <div class="art-frame">
                 <div class="art-glare" aria-hidden="true"></div>
                 <div class="art-mat">
-                  <img class="art-img" src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}" loading="lazy">
+                  <img class="art-img" src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}">
                 </div>
                 <div class="art-plaque">
                   <div class="art-plaque-title">{{ post.title }}</div>
@@ -329,7 +373,7 @@ order: 1
       <div id="artLbTitle" class="art-lb-title"></div>
       <div id="artLbMeta" class="art-lb-meta"></div>
     </div>
-    <a id="artLbStoryLink" class="art-lb-btn" href="{{ '/' | relative_url }}">📖 阅读创作故事</a>
+    <a id="artLbStoryLink" class="art-lb-btn" href="{{ '/' | relative_url }}">阅读创作故事 →</a>
   </div>
 </div>
 <script defer src="{{ '/assets/js/art-gallery.js' | relative_url }}"></script>

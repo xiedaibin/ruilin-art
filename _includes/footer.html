@@ -3,11 +3,11 @@
 <footer
   aria-label="Site Info"
   class="
-    d-flex flex-column justify-content-center text-muted
+    studio-footer d-flex flex-column justify-content-center text-muted
     flex-lg-row justify-content-lg-between align-items-lg-center pb-lg-3
   "
 >
-  <p>
+  <p class="mb-1 mb-lg-0">
     {{- '©' }}
     <time>{{ 'now' | date: '%Y' }}</time>
 
@@ -26,5 +26,15 @@
         {{- site.data.locales[include.lang].copyright.brief -}}
       </span>
     {% endif %}
+  </p>
+
+  <p class="studio-footer-poem mb-0">
+    <span class="studio-footer-dots" aria-hidden="true">
+      <i style="background:#e76f51"></i>
+      <i style="background:#f4c95d"></i>
+      <i style="background:#76b583"></i>
+      <i style="background:#6aafe6"></i>
+    </span>
+    <span>每一幅手绘，都是阳光下慢慢长大的一页故事</span>
   </p>
 </footer>

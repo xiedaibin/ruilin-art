@@ -1,0 +1,289 @@
+---
+layout: default
+---
+
+{% include lang.html %}
+
+{% assign all_pinned = site.posts | where: 'pin', true %}
+{% assign all_normal = site.posts | where_exp: 'item', 'item.pin != true and item.hidden != true' %}
+{% assign posts = '' | split: '' %}
+
+{% assign visible_start = paginator.page | minus: 1 | times: paginator.per_page %}
+{% assign visible_end = visible_start | plus: paginator.per_page %}
+
+{% if all_pinned.size > visible_start %}
+  {% if all_pinned.size > visible_end %}
+    {% assign pinned_size = paginator.per_page %}
+  {% else %}
+    {% assign pinned_size = all_pinned.size | minus: visible_start %}
+  {% endif %}
+
+  {% for i in (visible_start..all_pinned.size) limit: pinned_size %}
+    {% assign posts = posts | push: all_pinned[i] %}
+  {% endfor %}
+{% else %}
+  {% assign pinned_size = 0 %}
+{% endif %}
+
+{% assign normal_size = paginator.posts | size | minus: pinned_size %}
+{% if normal_size > 0 %}
+  {% if pinned_size > 0 %}
+    {% assign normal_start = 0 %}
+  {% else %}
+    {% assign normal_start = visible_start | minus: all_pinned.size %}
+  {% endif %}
+  {% assign normal_end = normal_start | plus: normal_size | minus: 1 %}
+  {% for i in (normal_start..normal_end) %}
+    {% assign posts = posts | push: all_normal[i] %}
+  {% endfor %}
+{% endif %}
+
+{% assign art_posts = site.posts | where_exp: 'post', 'post.image != nil' %}
+{% assign configured_albums = site.data.albums | sort: 'order' %}
+
+{% assign all_tags_str = '' %}
+{% for p in art_posts %}
+  {% for t in p.tags %}
+    {% assign all_tags_str = all_tags_str | append: t | append: '||' %}
+  {% endfor %}
+{% endfor %}
+{% assign raw_tags = all_tags_str | split: '||' | uniq %}
+{% assign tag_count = 0 %}
+{% for t in raw_tags %}
+  {% if t != '' %}
+    {% assign tag_count = tag_count | plus: 1 %}
+  {% endif %}
+{% endfor %}
+
+{% assign active_album_count = 0 %}
+{% for alb in configured_albums %}
+  {% assign alb_posts = art_posts | where: 'album', alb.title %}
+  {% if alb_posts.size > 0 %}
+    {% assign active_album_count = active_album_count | plus: 1 %}
+  {% endif %}
+{% endfor %}
+
+{% assign featured_post = all_pinned | where_exp: 'p', 'p.image != nil' | first %}
+{% unless featured_post %}
+  {% assign featured_post = art_posts | first %}
+{% endunless %}
+
+{% assign tape_colors = 'rgba(246,184,158,0.78)|rgba(248,220,140,0.82)|rgba(168,220,178,0.78)|rgba(165,212,245,0.78)|rgba(202,188,245,0.78)|rgba(247,198,214,0.78)' | split: '|' %}
+{% assign tape_rots = '-3.2deg|2.6deg|-1.8deg|3.1deg|-2.4deg|1.9deg' | split: '|' %}
+
+<div id="studioHome" class="studio-home">
+  {% if paginator.page == 1 %}
+    <!-- 1. 阳光画室迎宾与精选木画架 -->
+    <section class="studio-hero" aria-label="画房欢迎区">
+      <div class="studio-hero-copy">
+        <div class="studio-hero-eyebrow">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 0 0 20c1.6 0 2.5-1.1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.1.9-2 2-2h2.2A4.5 4.5 0 0 0 22 10.3C22 5.7 17.5 2 12 2z"/>
+            <circle cx="7.5" cy="10.5" r="1.1" fill="#e76f51" stroke="none"/>
+            <circle cx="11" cy="7.2" r="1.1" fill="#f4c95d" stroke="none"/>
+            <circle cx="15.2" cy="7.8" r="1.1" fill="#76b583" stroke="none"/>
+          </svg>
+          <span>欢迎推开 Ruiling 的阳光画房</span>
+        </div>
+
+        <h1 class="studio-hero-title">
+          把天马行空的色彩，挂进这间<span class="brush-accent">小小画房</span>
+        </h1>
+
+        <p class="studio-hero-desc">
+          桌上是丙烯马克笔、牛皮纸折页和刚画完的彩铅涂鸦，窗边有云朵和慢慢长大的小故事。挑一本画册翻开，或者在画墙前慢慢逛逛吧。
+        </p>
+
+        <div class="studio-hero-stats">
+          <span class="studio-stat-item">
+            <i class="studio-stat-dot" style="background:#e76f51"></i>
+            已收藏 <strong>{{ art_posts.size }}</strong> 幅手绘
+          </span>
+          <span class="studio-stat-item">
+            <i class="studio-stat-dot" style="background:#6aafe6"></i>
+            <strong>{{ active_album_count }}</strong> 本实体画册
+          </span>
+          <span class="studio-stat-item">
+            <i class="studio-stat-dot" style="background:#76b583"></i>
+            <strong>{{ tag_count }}</strong> 种画材与灵感
+          </span>
+        </div>
+
+        <div class="studio-hero-actions">
+          <a href="{{ '/gallery/' | relative_url }}" class="studio-btn studio-btn-primary">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="m21 15-5-5L5 21"/>
+            </svg>
+            <span>走进完整画廊</span>
+          </a>
+          <a href="#studio-shelf" class="studio-btn studio-btn-secondary">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span>翻看桌面画本</span>
+          </a>
+        </div>
+      </div>
+
+      {% if featured_post %}
+        {% assign feat_src = featured_post.image.path | default: featured_post.image %}
+        {% assign feat_alt = featured_post.image.alt | default: featured_post.title %}
+        <div class="studio-easel-stage">
+          <span class="studio-easel-badge">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 15.6 6.6 18.6l1.2-6.1-4.5-4.2 6.1-.7z"/>
+            </svg>
+            画架今日主展
+          </span>
+          <a href="{{ featured_post.url | relative_url }}" class="studio-easel-frame-link" aria-label="欣赏精选画作：{{ featured_post.title | escape }}">
+            <div class="studio-easel-top-peg" aria-hidden="true"></div>
+            <div class="studio-easel-canvas">
+              <div class="studio-easel-mat">
+                <img src="{{ feat_src | relative_url }}" alt="{{ feat_alt | escape }}">
+              </div>
+            </div>
+            <div class="studio-easel-ledge" aria-hidden="true"></div>
+          </a>
+          <div class="studio-easel-legs" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="studio-easel-caption">
+            <div class="studio-easel-caption-title">{{ featured_post.title }}</div>
+            <div class="studio-easel-caption-meta">
+              {% if featured_post.album %}{{ featured_post.album }} · {% endif %}{{ featured_post.date | date: '%Y-%m-%d' }}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 2. 画桌上的实体画本架 -->
+    <section id="studio-shelf" class="studio-section" aria-label="桌面画本架">
+      <div class="studio-section-head">
+        <div>
+          <h2 class="studio-section-title">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#c85a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>画桌上的画画本</span>
+          </h2>
+          <p class="studio-section-sub">点击任意一本画册，直接翻开对应展厅欣赏里面的全部手绘</p>
+        </div>
+        <a href="{{ '/gallery/' | relative_url }}" class="studio-more-link">查看全部展厅 →</a>
+      </div>
+
+      <div class="studio-shelf-wrap">
+        <div class="studio-shelf-grid">
+          {% for alb in configured_albums %}
+            {% assign alb_posts = art_posts | where: 'album', alb.title %}
+            {% if alb_posts.size > 0 %}
+              <a
+                href="{{ '/gallery/' | relative_url }}?album={{ alb.title | url_encode }}"
+                class="studio-book-card"
+                data-album-id="{{ alb.id | escape }}"
+              >
+                <div class="studio-book-object">
+                  <span class="studio-book-count-pill">{{ alb_posts.size }} 幅</span>
+                  {% if alb.cover and alb.cover != '' %}
+                    <img src="{{ alb.cover | relative_url }}" alt="{{ alb.title | escape }}画本封面">
+                  {% else %}
+                    <div class="studio-book-paper-cover">
+                      <span class="studio-book-paper-sticker" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 20h9"/>
+                          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+                        </svg>
+                      </span>
+                      <div>
+                        <div class="studio-book-paper-title">{{ alb.title }}</div>
+                        <small class="text-muted">创意手绘排版集</small>
+                      </div>
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="studio-book-meta">
+                  {% if alb.badge and alb.badge != '' %}
+                    <span class="studio-book-badge">{{ alb.badge }}</span>
+                  {% endif %}
+                  <div class="studio-book-title">{{ alb.title }}</div>
+                  {% if alb.subtitle and alb.subtitle != '' %}
+                    <p class="studio-book-sub">{{ alb.subtitle }}</p>
+                  {% endif %}
+                </div>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <div class="studio-shelf-plank" aria-hidden="true"></div>
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- 3. 画房晾画墙：最新作品 -->
+  <section class="studio-section" aria-label="最新作品墙">
+    <div class="studio-section-head">
+      <div>
+        <h2 class="studio-section-title">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#c85a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/>
+            <path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>
+          </svg>
+          <span>{% if paginator.page == 1 %}刚画好的新作品{% else %}更多画作收藏 · 第 {{ paginator.page }} 页{% endif %}</span>
+        </h2>
+        <p class="studio-section-sub">贴上彩色和纸胶带，保留完整画幅，点开每一幅都能读到创作小故事</p>
+      </div>
+      <a href="{{ '/gallery/' | relative_url }}" class="studio-more-link">进入画廊模式 →</a>
+    </div>
+
+    <div class="studio-fresh-wall">
+      {% for post in posts %}
+        {% assign color_idx = forloop.index0 | modulo: tape_colors.size %}
+        {% assign rot_idx = forloop.index0 | modulo: tape_rots.size %}
+        {% assign raw_excerpt = post.content | strip_html | strip_newlines | strip %}
+        {% if post.album and post.album != '' %}
+          {% assign album_prefix = '所属画本：' | append: post.album %}
+          {% assign raw_excerpt = raw_excerpt | remove_first: album_prefix | strip %}
+        {% endif %}
+        <article class="studio-pin-card">
+          <span
+            class="studio-pin-tape"
+            style="--tape-bg: {{ tape_colors[color_idx] }}; --tape-rot: {{ tape_rots[rot_idx] }};"
+            aria-hidden="true"
+          ></span>
+          <a href="{{ post.url | relative_url }}" class="studio-pin-link">
+            {% if post.image %}
+              {% assign img_src = post.image.path | default: post.image %}
+              {% assign img_alt = post.image.alt | default: post.title %}
+              <div class="studio-pin-mat">
+                <img src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}">
+              </div>
+            {% endif %}
+            <div class="studio-pin-body">
+              {% if post.album and post.album != '' %}
+                <span class="studio-pin-album">{{ post.album }}</span>
+              {% endif %}
+              <h3 class="studio-pin-title">{{ post.title }}</h3>
+              {% if raw_excerpt != '' %}
+                <p class="studio-pin-excerpt">{{ raw_excerpt | truncate: 68 }}</p>
+              {% endif %}
+              <div class="studio-pin-foot">
+                <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+                <span class="studio-pin-read">读小故事 →</span>
+              </div>
+            </div>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if paginator.total_pages > 1 %}
+    {% include post-paginator.html %}
+  {% endif %}
+</div>
