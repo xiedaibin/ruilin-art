@@ -6,6 +6,7 @@ order: 1
 
 {::nomarkdown}
 <link rel="stylesheet" href="{{ '/assets/css/art-gallery.css' | relative_url }}">
+{% assign static_paths = site.static_files | map: "path" %}
 {% assign art_posts = site.posts | where_exp: "post", "post.image != nil" %}
 {% assign all_tags_str = "" %}
 {% for post in art_posts %}
@@ -105,7 +106,13 @@ order: 1
       {% if alb_posts.size > 0 %}
       <button type="button" class="art-album-pill" data-album-filter="{{ alb.title | escape }}" role="tab" aria-selected="false">
         {% if alb.cover and alb.cover != "" %}
-        <span class="art-album-pill-thumb" style="background-image: url('{{ alb.cover | relative_url }}');" aria-hidden="true"></span>
+        {% assign cover_thumb = alb.cover | replace: ".jpg", "-thumb.webp" | replace: ".jpeg", "-thumb.webp" | replace: ".png", "-thumb.webp" %}
+        {% if static_paths contains cover_thumb %}
+          {% assign cover_display = cover_thumb %}
+        {% else %}
+          {% assign cover_display = alb.cover %}
+        {% endif %}
+        <span class="art-album-pill-thumb" style="background-image: url('{{ cover_display | relative_url }}');" aria-hidden="true"></span>
         {% else %}
         <span class="art-album-pill-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -162,8 +169,14 @@ order: 1
         <header class="art-album-header">
           <div class="art-album-header-main">
             {% if alb.cover and alb.cover != "" %}
+            {% assign cover_thumb = alb.cover | replace: ".jpg", "-thumb.webp" | replace: ".jpeg", "-thumb.webp" | replace: ".png", "-thumb.webp" %}
+            {% if static_paths contains cover_thumb %}
+              {% assign cover_display = cover_thumb %}
+            {% else %}
+              {% assign cover_display = alb.cover %}
+            {% endif %}
             <div role="button" tabindex="0" class="art-album-cover-btn" data-cover-src="{{ alb.cover | relative_url }}" data-cover-title="{{ alb.title | escape }} · 画本封面" data-cover-meta="{{ alb.subtitle | escape }}" aria-label="放大查看{{ alb.title | escape }}封面">
-              <img class="art-album-cover-img" src="{{ alb.cover | relative_url }}" alt="{{ alb.title | escape }}封面">
+              <img class="art-album-cover-img" src="{{ cover_display | relative_url }}" alt="{{ alb.title | escape }}封面" decoding="async">
             </div>
             {% else %}
             <div class="art-album-cover-placeholder" aria-hidden="true">
@@ -191,6 +204,12 @@ order: 1
         <div class="art-masonry" data-cols="{% if alb_posts.size <= 1 %}1{% elsif alb_posts.size == 2 %}2{% else %}3{% endif %}">
           {% for post in alb_posts %}
             {% assign img_src = post.image.path | default: post.image %}
+            {% assign img_thumb = img_src | replace: ".jpg", "-thumb.webp" | replace: ".jpeg", "-thumb.webp" | replace: ".png", "-thumb.webp" %}
+            {% if static_paths contains img_thumb %}
+              {% assign display_img = img_thumb %}
+            {% else %}
+              {% assign display_img = img_src %}
+            {% endif %}
             {% assign img_alt = post.image.alt | default: post.title %}
             {% assign tag_list = post.tags | join: "|" %}
             <article class="art-item"
@@ -206,7 +225,7 @@ order: 1
               <div class="art-frame">
                 <div class="art-glare" aria-hidden="true"></div>
                 <div class="art-mat">
-                  <img class="art-img" src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}">
+                  <img class="art-img" src="{{ display_img | relative_url }}" alt="{{ img_alt | escape }}" decoding="async">
                 </div>
                 <div class="art-plaque">
                   <div class="art-plaque-title">{{ post.title }}</div>
@@ -249,6 +268,12 @@ order: 1
           <div class="art-masonry" data-cols="{% if ex_posts.size <= 1 %}1{% elsif ex_posts.size == 2 %}2{% else %}3{% endif %}">
             {% for post in ex_posts %}
               {% assign img_src = post.image.path | default: post.image %}
+              {% assign img_thumb = img_src | replace: ".jpg", "-thumb.webp" | replace: ".jpeg", "-thumb.webp" | replace: ".png", "-thumb.webp" %}
+              {% if static_paths contains img_thumb %}
+                {% assign display_img = img_thumb %}
+              {% else %}
+                {% assign display_img = img_src %}
+              {% endif %}
               {% assign img_alt = post.image.alt | default: post.title %}
               {% assign tag_list = post.tags | join: "|" %}
               <article class="art-item"
@@ -264,7 +289,7 @@ order: 1
                 <div class="art-frame">
                   <div class="art-glare" aria-hidden="true"></div>
                   <div class="art-mat">
-                    <img class="art-img" src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}">
+                    <img class="art-img" src="{{ display_img | relative_url }}" alt="{{ img_alt | escape }}" decoding="async">
                   </div>
                   <div class="art-plaque">
                     <div class="art-plaque-title">{{ post.title }}</div>
@@ -308,6 +333,12 @@ order: 1
         {% for post in art_posts %}
           {% unless post.album and post.album != "" %}
             {% assign img_src = post.image.path | default: post.image %}
+            {% assign img_thumb = img_src | replace: ".jpg", "-thumb.webp" | replace: ".jpeg", "-thumb.webp" | replace: ".png", "-thumb.webp" %}
+            {% if static_paths contains img_thumb %}
+              {% assign display_img = img_thumb %}
+            {% else %}
+              {% assign display_img = img_src %}
+            {% endif %}
             {% assign img_alt = post.image.alt | default: post.title %}
             {% assign tag_list = post.tags | join: "|" %}
             <article class="art-item"
@@ -323,7 +354,7 @@ order: 1
               <div class="art-frame">
                 <div class="art-glare" aria-hidden="true"></div>
                 <div class="art-mat">
-                  <img class="art-img" src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}">
+                  <img class="art-img" src="{{ display_img | relative_url }}" alt="{{ img_alt | escape }}" decoding="async">
                 </div>
                 <div class="art-plaque">
                   <div class="art-plaque-title">{{ post.title }}</div>

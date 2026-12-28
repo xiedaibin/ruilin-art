@@ -42,8 +42,8 @@ theme_mode: light
 
 cdn:
 
-# 侧边栏头像：后续孩子自己画好自画像后，直接替换 assets/img/avatar.png 即可
-avatar: /assets/img/avatar.png
+# 侧边栏头像：采用轻量 WebP 加速首屏（原图备份为 avatar.png）
+avatar: /assets/img/avatar.webp
 
 social_preview_image: /assets/img/posts/welcome-cover.jpg
 

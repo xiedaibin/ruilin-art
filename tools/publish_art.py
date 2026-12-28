@@ -35,7 +35,9 @@ except ImportError:
 ARTIST_NAME = "Ruiling"
 WATERMARK_TEXT = f"© {ARTIST_NAME}"
 MAX_IMAGE_EDGE = 1600
+THUMB_IMAGE_EDGE = 640
 JPEG_QUALITY = 88
+THUMB_WEBP_QUALITY = 80
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 TEXT_EXTS = {".md", ".markdown", ".txt"}
 
@@ -192,6 +194,14 @@ def process_artwork_image(
 
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     pixel_only.save(dst_path, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+
+    # 6. 同步生成轻量 WebP 缩略图供首页和画廊列表快速加载（原图留给灯箱与详情页）
+    thumb_path = dst_path.with_name(f"{dst_path.stem}-thumb.webp")
+    thumb_img = pixel_only.copy()
+    if max(thumb_img.size) > THUMB_IMAGE_EDGE:
+        thumb_img.thumbnail((THUMB_IMAGE_EDGE, THUMB_IMAGE_EDGE), Image.Resampling.LANCZOS)
+    thumb_img.save(thumb_path, format="WEBP", quality=THUMB_WEBP_QUALITY, method=6)
+
     return pixel_only.size
 
 

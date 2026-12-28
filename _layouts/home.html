@@ -4,6 +4,7 @@ layout: default
 
 {% include lang.html %}
 
+{% assign static_paths = site.static_files | map: 'path' %}
 {% assign all_pinned = site.posts | where: 'pin', true %}
 {% assign all_normal = site.posts | where_exp: 'item', 'item.pin != true and item.hidden != true' %}
 {% assign all_posts = '' | split: '' %}
@@ -106,6 +107,12 @@ layout: default
 
     {% if featured_post %}
       {% assign feat_src = featured_post.image.path | default: featured_post.image %}
+      {% assign feat_thumb = feat_src | replace: '.jpg', '-thumb.webp' | replace: '.jpeg', '-thumb.webp' | replace: '.png', '-thumb.webp' %}
+      {% if static_paths contains feat_thumb %}
+        {% assign feat_display = feat_thumb %}
+      {% else %}
+        {% assign feat_display = feat_src %}
+      {% endif %}
       {% assign feat_alt = featured_post.image.alt | default: featured_post.title %}
       <div class="studio-easel-stage">
         <span class="studio-easel-badge">
@@ -118,7 +125,7 @@ layout: default
           <div class="studio-easel-top-peg" aria-hidden="true"></div>
           <div class="studio-easel-canvas">
             <div class="studio-easel-mat">
-              <img src="{{ feat_src | relative_url }}" alt="{{ feat_alt | escape }}">
+              <img src="{{ feat_display | relative_url }}" alt="{{ feat_alt | escape }}" fetchpriority="high" decoding="async">
             </div>
           </div>
           <div class="studio-easel-ledge" aria-hidden="true"></div>
@@ -167,7 +174,13 @@ layout: default
               <div class="studio-book-object">
                 <span class="studio-book-count-pill">{{ alb_posts.size }} 幅</span>
                 {% if alb.cover and alb.cover != '' %}
-                  <img src="{{ alb.cover | relative_url }}" alt="{{ alb.title | escape }}画本封面">
+                  {% assign cover_thumb = alb.cover | replace: '.jpg', '-thumb.webp' | replace: '.jpeg', '-thumb.webp' | replace: '.png', '-thumb.webp' %}
+                  {% if static_paths contains cover_thumb %}
+                    {% assign cover_display = cover_thumb %}
+                  {% else %}
+                    {% assign cover_display = alb.cover %}
+                  {% endif %}
+                  <img src="{{ cover_display | relative_url }}" alt="{{ alb.title | escape }}画本封面" decoding="async">
                 {% else %}
                   <div class="studio-book-paper-cover">
                     <span class="studio-book-paper-sticker" aria-hidden="true">
@@ -234,9 +247,15 @@ layout: default
           <a href="{{ post.url | relative_url }}" class="studio-pin-link">
             {% if post.image %}
               {% assign img_src = post.image.path | default: post.image %}
+              {% assign img_thumb = img_src | replace: '.jpg', '-thumb.webp' | replace: '.jpeg', '-thumb.webp' | replace: '.png', '-thumb.webp' %}
+              {% if static_paths contains img_thumb %}
+                {% assign display_img = img_thumb %}
+              {% else %}
+                {% assign display_img = img_src %}
+              {% endif %}
               {% assign img_alt = post.image.alt | default: post.title %}
               <div class="studio-pin-mat">
-                <img src="{{ img_src | relative_url }}" alt="{{ img_alt | escape }}">
+                <img src="{{ display_img | relative_url }}" alt="{{ img_alt | escape }}" decoding="async">
               </div>
             {% endif %}
             <div class="studio-pin-body">
@@ -288,10 +307,16 @@ layout: default
           {% assign album_prefix = '所属画本：' | append: post.album %}
           {% assign raw_excerpt = raw_excerpt | remove_first: album_prefix | strip %}
         {% endif %}
-        {% assign img_src = '' %}
+        {% assign display_img = '' %}
         {% assign img_alt = post.title %}
         {% if post.image %}
-          {% assign img_src = post.image.path | default: post.image | relative_url %}
+          {% assign img_src = post.image.path | default: post.image %}
+          {% assign img_thumb = img_src | replace: '.jpg', '-thumb.webp' | replace: '.jpeg', '-thumb.webp' | replace: '.png', '-thumb.webp' %}
+          {% if static_paths contains img_thumb %}
+            {% assign display_img = img_thumb | relative_url %}
+          {% else %}
+            {% assign display_img = img_src | relative_url %}
+          {% endif %}
           {% assign img_alt = post.image.alt | default: post.title %}
         {% endif %}
         {
@@ -301,7 +326,7 @@ layout: default
           "date": {{ post.date | date: '%Y-%m-%d' | jsonify }},
           "isoDate": {{ post.date | date_to_xmlschema | jsonify }},
           "album": {{ post.album | default: '' | jsonify }},
-          "img": {{ img_src | jsonify }},
+          "img": {{ display_img | jsonify }},
           "alt": {{ img_alt | jsonify }},
           "excerpt": {{ raw_excerpt | truncate: 68 | jsonify }}
         }{% unless forloop.last %},{% endunless %}

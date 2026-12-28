@@ -71,6 +71,25 @@
 
   function buildColumns(colCount) {
     currentColCount = colCount;
+
+    // 手机端单列时直接复用现有 DOM，避免首屏额外重排
+    if (colCount === 1) {
+      const alreadyDirect =
+        wall.classList.contains("is-single-col") ||
+        (columns.length === 0 && wall.children.length === loadedCards.length);
+      wall.classList.remove("is-waterfall");
+      wall.classList.add("is-single-col");
+      columns = [wall];
+      if (!alreadyDirect) {
+        wall.innerHTML = "";
+        loadedCards.forEach(function (card) {
+          wall.appendChild(card);
+        });
+      }
+      return;
+    }
+
+    wall.classList.remove("is-single-col");
     wall.innerHTML = "";
     wall.classList.add("is-waterfall");
     columns = [];

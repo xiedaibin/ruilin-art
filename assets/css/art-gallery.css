@@ -363,6 +363,8 @@
   border-radius: 22px;
   background: rgba(255, 253, 248, 0.62);
   border: 1.5px solid rgba(196, 168, 138, 0.3);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
   transition: background 0.35s ease, border-color 0.35s ease;
 }
 
@@ -578,6 +580,45 @@
   }
 }
 
+@media (max-width: 640px) {
+  .art-album-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.6rem 0.65rem;
+  }
+  .art-album-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .art-album-pill {
+    flex-shrink: 0;
+  }
+  .art-filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    padding-bottom: 0.25rem;
+  }
+  .art-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .art-filter-pill {
+    flex-shrink: 0;
+  }
+  .art-style-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .art-style-btn {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 0.38rem 0.4rem;
+  }
+}
+
 @media (max-width: 600px) {
   .art-studio {
     padding: 1rem 0.85rem 1.45rem;
@@ -617,7 +658,12 @@
   cursor: zoom-in;
   transform-style: preserve-3d;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background 0.35s ease;
-  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .art-frame:hover {
+    will-change: transform;
+  }
 }
 
 /* 3D 鼠标跟随高光层 */
