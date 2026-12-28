@@ -70,7 +70,8 @@ pwa:
     enabled: true
     deny_paths:
 
-paginate: 12
+# 首页已改为瀑布流滚动加载，不再分页
+paginate:
 
 # ---------------- 以下系统配置一般无需修改 ----------------
 
